@@ -9,7 +9,13 @@
 - Windows 客户路径：**解压 → 双击启动**，无需 Docker / WSL
 - 多模型三槽：chat / vision / image
 
-卖方操作（发卡、密钥、补货）：**[`docs/售卖与授权操作手册.md`](docs/售卖与授权操作手册.md)**
+### 下载可运行绿色包（推荐）
+
+请从 **[Releases](https://github.com/qinghong268/PicGen/releases)** 下载 `PicGen-win-x64.zip`（含生产构建与依赖，解压即可用）。
+
+> 不要用仓库页绿色按钮 **Code → Download ZIP**：那是源码快照，不是绿色包，解压后无法直接当成品运行。
+
+卖方操作（发卡、密钥、补货）：**[`docs/售卖与授权操作手册.md`](docs/售卖与授权操作手册.md)** · 推送/发 Release：**[`docs/GitHub推送步骤.md`](docs/GitHub推送步骤.md)**
 
 ---
 
@@ -17,7 +23,7 @@
 
 ### 客户 / 本机（已装 Node）
 
-1. 解压绿色包（或克隆本仓库）到任意目录  
+1. 从 [Releases](https://github.com/qinghong268/PicGen/releases) 下载并解压 `PicGen-win-x64.zip`（开发者也可克隆本仓库后自行 `node scripts/pack-win.mjs --with-node-modules`）  
 2. 双击根目录 `启动.bat`（会初始化 `data/picgen.db` 并打开本机页面）  
 3. 不用时双击 `停止.bat`，释放端口  
 

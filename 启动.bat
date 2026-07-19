@@ -11,6 +11,13 @@ set "PICGEN_DATA_DIR=%DATA%"
 REM Prisma SQLite path is relative to app/prisma/ → ../../data/picgen.db
 set "DATABASE_URL=file:../../data/picgen.db"
 
+REM Formal sell packs may ship config\license.env (same secret used to sign codes)
+if exist "%ROOT%\config\license.env" (
+  for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ROOT%\config\license.env") do (
+    if /I "%%A"=="LICENSE_SECRET" set "LICENSE_SECRET=%%B"
+  )
+)
+
 if not exist "%DATA%" mkdir "%DATA%"
 if not exist "%DATA%\uploads" mkdir "%DATA%\uploads"
 
@@ -78,6 +85,9 @@ set "RUNNER=%DATA%\run-once.cmd"
 >> "%RUNNER%" echo set "PICGEN_DATA_DIR=%DATA%"
 >> "%RUNNER%" echo set "DATABASE_URL=file:../../data/picgen.db"
 >> "%RUNNER%" echo set "PORT=!PORT!"
+if defined LICENSE_SECRET (
+  >> "%RUNNER%" echo set "LICENSE_SECRET=!LICENSE_SECRET!"
+)
 >> "%RUNNER%" echo cd /d "%APP%"
 >> "%RUNNER%" echo npm run !NPM_SCRIPT! -- -p !PORT!
 
