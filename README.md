@@ -26,8 +26,8 @@
 ```powershell
 cd app
 copy .env.example .env
-# DATABASE_URL="file:../data/picgen.db"
-# LICENSE_SECRET=...（正式售卖务必改）
+# DATABASE_URL 须为（相对 prisma/）：file:../../data/picgen.db
+# LICENSE_SECRET=...（正式售卖务必改，勿提交）
 npm install
 npx prisma generate
 npx prisma db push
