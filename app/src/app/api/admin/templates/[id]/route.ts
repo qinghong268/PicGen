@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 async function checkAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session?.user || (session.user as any).role !== "ADMIN") return false;
+  if (!session?.user || ((session.user as any).role !== "ADMIN" && (session.user as any).role !== "OWNER")) return false;
   return true;
 }
 

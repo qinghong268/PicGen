@@ -6,6 +6,7 @@ export interface PlanData {
   price: number;
   dailyQuota: number;
   maxBatch: number;
+  maxUsers: number;
   features: string[];
   isActive: boolean;
 }

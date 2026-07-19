@@ -4,32 +4,19 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminHash = await bcrypt.hash("admin123", 10);
-  await prisma.user.upsert({
-    where: { email: "admin" },
-    update: { dailyQuota: 999 },
-    create: {
-      email: "admin",
-      password: adminHash,
-      name: "管理员",
-      role: "ADMIN",
-      dailyQuota: 999,
-    },
-  });
+  // 移除旧管理员账号（本地交付不再提供）
+  const admin = await prisma.user.findUnique({ where: { email: "admin" } });
+  if (admin) {
+    await prisma.generationRecord.deleteMany({ where: { userId: admin.id } });
+    await prisma.licenseActivation.deleteMany({ where: { userId: admin.id } });
+    await prisma.promptSession.deleteMany({ where: { userId: admin.id } });
+    await prisma.providerConfig.deleteMany({ where: { userId: admin.id } });
+    await prisma.modelBinding.deleteMany({ where: { userId: admin.id } });
+    await prisma.userSubscription.deleteMany({ where: { userId: admin.id } });
+    await prisma.user.delete({ where: { id: admin.id } });
+  }
 
-  const userHash = await bcrypt.hash("demo123", 10);
-  await prisma.user.upsert({
-    where: { email: "demo" },
-    update: { dailyQuota: 30 },
-    create: {
-      email: "demo",
-      password: userHash,
-      name: "Demo 用户",
-      role: "USER",
-      dailyQuota: 30,
-    },
-  });
-
+  await prisma.userSubscription.deleteMany();
   await prisma.subscriptionPlan.deleteMany();
   await prisma.subscriptionPlan.createMany({
     data: [
@@ -38,12 +25,13 @@ async function main() {
         price: 0,
         dailyQuota: 30,
         maxBatch: 1,
+        maxUsers: 1,
         features: JSON.stringify([
           "买断免费档",
-          "BYOK 自备 API Key",
+          "须自备 API Key（BYOK）",
+          "本机账号上限 1",
           "文生图 + 快速出图",
-          "每日 30 张公平额度",
-          "单次 1 张",
+          "每日 30 张 / 单次 1 张",
         ]),
         sortOrder: 1,
       },
@@ -52,13 +40,13 @@ async function main() {
         price: 14900,
         dailyQuota: 200,
         maxBatch: 4,
+        maxUsers: 5,
         features: JSON.stringify([
           "买断 ¥149",
-          "全部 Free 能力",
-          "图生图 + 反推提示词",
-          "对话精修",
-          "每日 200 张 / 单次最多 4 张",
-          "收藏与分享",
+          "须自备 API Key（BYOK）",
+          "本机账号上限 5",
+          "图生图 + 反推 + 精修",
+          "每日 200 / 单次 4 张",
         ]),
         sortOrder: 2,
       },
@@ -67,17 +55,42 @@ async function main() {
         price: 49900,
         dailyQuota: 1000,
         maxBatch: 8,
+        maxUsers: 20,
         features: JSON.stringify([
           "买断 ¥499",
-          "全部 Pro 能力",
-          "批量略作差异",
-          "统计看板",
-          "每日 1000 张 / 单次最多 8 张",
+          "须自备 API Key（BYOK）",
+          "本机账号上限 20",
+          "批量差异 + 统计",
+          "每日 1000 / 单次 8 张",
         ]),
         sortOrder: 3,
       },
     ],
   });
+
+  const free = await prisma.subscriptionPlan.findFirst({ where: { name: "Free" } });
+  const localHash = await bcrypt.hash("local123", 10);
+  const local = await prisma.user.upsert({
+    where: { email: "local" },
+    update: { role: "OWNER", name: "本机账号", dailyQuota: free?.dailyQuota ?? 30 },
+    create: {
+      id: "user-local-owner",
+      email: "local",
+      password: localHash,
+      name: "本机账号",
+      role: "OWNER",
+      dailyQuota: free?.dailyQuota ?? 30,
+    },
+  });
+  if (free) {
+    await prisma.userSubscription.upsert({
+      where: { userId: local.id },
+      create: { userId: local.id, planId: free.id, status: "ACTIVE" },
+      update: { planId: free.id, status: "ACTIVE" },
+    });
+  }
+
+  // 不再 seed demo/admin；仅保留本机主账号
 
   await prisma.promptTemplate.deleteMany();
   const templates = [
@@ -101,46 +114,44 @@ async function main() {
     },
     {
       name: "美食暖色探店",
-      description: "暖色美食摄影，适合探店/食谱笔记",
+      description: "暖色食欲向，适合探店/菜品竖版封面",
       category: "cover",
       size: "960x1280",
       promptBase:
-        "Xiaohongshu food cover 3:4, warm golden hour food photography, shallow depth of field, rustic table, soft diffused light, appetizing hero dish themed {keyword}, cozy atmosphere, title space at top, high resolution",
+        "Food lifestyle cover vertical 3:4, warm amber lighting, appetizing {keyword}, shallow depth of field, cozy restaurant atmosphere, soft bokeh, top text safe margin, high resolution",
       sortOrder: 3,
     },
     {
       name: "极简品牌杂志",
-      description: "高级留白杂志感，适合品牌/设计/读书",
+      description: "杂志大片感，适合品牌/时装方图",
       category: "cover",
       size: "1024x1024",
       promptBase:
-        "Minimalist magazine brand cover 1:1, creamy white background, single object focus for {keyword}, sophisticated soft shadow, luxury editorial, ample negative space, refined neutral palette",
+        "Editorial magazine cover square 1:1, minimal luxury brand aesthetic, subject {keyword}, negative space, refined typography-safe area, soft studio light, print-like grain subtle, high fashion",
       sortOrder: 4,
     },
     {
       name: "夏日活力旅行",
-      description: "高饱和户外活力，适合旅行/运动",
+      description: "高饱和旅行感，适合出行攻略封面",
       category: "cover",
       size: "960x1280",
       promptBase:
-        "Vibrant summer travel cover 3:4, saturated colors, natural sunlight, outdoor lifestyle scene about {keyword}, energetic composition, blue sky accents, clear subject, top safe area for title",
+        "Summer travel cover vertical 3:4, vibrant sunny colors, scene about {keyword}, energetic but clean composition, sky or sea backdrop, leave upper third clear for title, sharp details",
       sortOrder: 5,
     },
     {
-      name: "知识效率卡片",
-      description: "职场/知识类信息卡片风，适合干货笔记",
+      name: "职场效率知识卡",
+      description: "简洁知识向，适合职场/效率内容",
       category: "cover",
-      size: "960x1280",
+      size: "1024x1024",
       promptBase:
-        "Knowledge card Xiaohongshu cover 3:4, clean desk flat-lay, soft daylight, notebook laptop and subtle icons related to {keyword}, cool blue-white productivity aesthetic, large top blank for bold title, neat and professional",
+        "Knowledge card cover square 1:1, clean desk flat lay, theme {keyword}, soft daylight, organized stationery, ample blank area for headline, modern productivity aesthetic, no busy clutter",
       sortOrder: 6,
     },
   ];
-  for (const tpl of templates) {
-    await prisma.promptTemplate.create({ data: tpl });
-  }
+  await prisma.promptTemplate.createMany({ data: templates });
 
-  console.log("Seed complete: users + buyout plans + 6 templates");
+  console.log("Seed complete: local owner + buyout plans + templates");
 }
 
 main()
@@ -148,4 +159,6 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

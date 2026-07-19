@@ -21,7 +21,8 @@ export default function AdminTemplatesPage() {
     }
     if (
       status === "authenticated" &&
-      (session?.user as any)?.role !== "ADMIN"
+      (session?.user as any)?.role !== "ADMIN" &&
+      (session?.user as any)?.role !== "OWNER"
     ) {
       router.push("/workspace");
       return;

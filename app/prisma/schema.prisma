@@ -13,7 +13,7 @@ model User {
   password   String
   name       String?
   avatar     String?
-  role       String   @default("USER") // USER | ADMIN
+  role       String   @default("USER") // USER | OWNER（本机主账号）
   dailyQuota Int      @default(30)
   quotaDate  DateTime @default(now())
   createdAt  DateTime @default(now())
@@ -84,6 +84,7 @@ model SubscriptionPlan {
   price      Int      // 买断价，单位：分 (0 = 免费)
   dailyQuota Int
   maxBatch   Int      @default(1)
+  maxUsers   Int      @default(1) // 本机可创建账号上限（含本机主账号）
   features   String   @default("[]")
   isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)

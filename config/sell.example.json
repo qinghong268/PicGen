@@ -1,5 +1,5 @@
 {
   "buyUrlPro": "",
   "buyUrlEnterprise": "",
-  "supportNote": "付款后在发卡订单页复制卡密，回到本页粘贴激活。"
+  "supportNote": "买断只解锁软件能力；API Key 须自行在「设置 → 模型与密钥」配置（卖方不提供 Key）。付款后从发卡订单复制卡密粘贴到下方激活。开发自测可直接粘贴 licenses/demo-pro.txt。"
 }

@@ -23,10 +23,11 @@ export function buildRecordsWhere(params: RecordsQueryParams): Record<string, un
 
   const q = params.q?.trim();
   if (q) {
+    // SQLite: Prisma does not support `mode: "insensitive"` on StringFilter
     where.OR = [
-      { originalPrompt: { contains: q, mode: "insensitive" } },
-      { enhancedPrompt: { contains: q, mode: "insensitive" } },
-      { note: { contains: q, mode: "insensitive" } },
+      { originalPrompt: { contains: q } },
+      { enhancedPrompt: { contains: q } },
+      { note: { contains: q } },
     ];
   }
 

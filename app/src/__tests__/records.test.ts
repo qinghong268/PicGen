@@ -24,9 +24,9 @@ describe("buildRecordsWhere", () => {
     const withQ = buildRecordsWhere({ userId: "u1", q: "  封面  " });
     expect(withQ.userId).toBe("u1");
     expect(withQ.OR).toEqual([
-      { originalPrompt: { contains: "封面", mode: "insensitive" } },
-      { enhancedPrompt: { contains: "封面", mode: "insensitive" } },
-      { note: { contains: "封面", mode: "insensitive" } },
+      { originalPrompt: { contains: "封面" } },
+      { enhancedPrompt: { contains: "封面" } },
+      { note: { contains: "封面" } },
     ]);
 
     const combined = buildRecordsWhere({

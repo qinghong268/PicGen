@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       include: { template: { select: { name: true } } },
     });
     if (!record) return NextResponse.json({ error: "记录不存在" }, { status: 404 });
-    if (record.userId !== (session.user as any).id && (session.user as any).role !== "ADMIN") {
+    if (record.userId !== (session.user as any).id && (session.user as any).role !== "ADMIN" && (session.user as any).role !== "OWNER") {
       return NextResponse.json({ error: "无权访问" }, { status: 403 });
     }
 

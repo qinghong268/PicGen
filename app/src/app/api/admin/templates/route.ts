@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user as any).role !== "ADMIN") {
+    if (!session?.user || ((session.user as any).role !== "ADMIN" && (session.user as any).role !== "OWNER")) {
       return NextResponse.json({ error: "无权访问" }, { status: 403 });
     }
     const templates = await prisma.promptTemplate.findMany({
@@ -22,7 +22,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user as any).role !== "ADMIN") {
+    if (!session?.user || ((session.user as any).role !== "ADMIN" && (session.user as any).role !== "OWNER")) {
       return NextResponse.json({ error: "无权访问" }, { status: 403 });
     }
     const { name, description, category, size, promptBase, sortOrder } = await req.json();

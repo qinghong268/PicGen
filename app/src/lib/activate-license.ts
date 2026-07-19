@@ -6,6 +6,11 @@ import { PLAN_BUYOUT, hashLicenseCode, verifyLicense, type PlanCode } from "./li
 import { getUserSubscription } from "./subscription";
 
 export async function activateLicenseCode(userId: string, code: string, secret: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  if (!user) {
+    throw new Error("登录状态已失效（用户不存在），请退出后重新登录再激活");
+  }
+
   const payload = verifyLicense(code, secret);
   const planCode = payload.planCode as PlanCode;
   const buyout = PLAN_BUYOUT[planCode];
@@ -15,9 +20,16 @@ export async function activateLicenseCode(userId: string, code: string, secret: 
   if (!plan) throw new Error(`套餐 ${buyout.name} 未配置，请先执行 seed`);
 
   const codeHash = hashLicenseCode(code);
-  await prisma.licenseActivation.create({
-    data: { userId, planCode, codeHash },
-  });
+  try {
+    await prisma.licenseActivation.create({
+      data: { userId, planCode, codeHash },
+    });
+  } catch (e: any) {
+    if (e?.code === "P2003") {
+      throw new Error("登录状态已失效，请退出后重新登录再激活");
+    }
+    throw e;
+  }
 
   await prisma.userSubscription.upsert({
     where: { userId },

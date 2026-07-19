@@ -77,13 +77,21 @@ export default function Navbar() {
                   <p className="text-xs text-ink-muted">{session?.user?.email}</p>
                 </div>
                 <Link
+                  href="/settings/accounts"
+                  onClick={() => setMenuOpen(false)}
+                  className="block px-4 py-2 text-sm text-ink-body hover:bg-paper-muted transition-colors"
+                >
+                  账号管理
+                </Link>
+                <Link
                   href="/settings/subscription"
                   onClick={() => setMenuOpen(false)}
                   className="block px-4 py-2 text-sm text-ink-body hover:bg-paper-muted transition-colors"
                 >
                   套餐方案
                 </Link>
-                {(session?.user as { role?: string })?.role === "ADMIN" && (
+                {((session?.user as { role?: string })?.role === "OWNER" ||
+                  (session?.user as { role?: string })?.role === "ADMIN") && (
                   <Link
                     href="/admin/templates"
                     onClick={() => setMenuOpen(false)}
@@ -93,10 +101,10 @@ export default function Navbar() {
                   </Link>
                 )}
                 <button
-                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  onClick={() => signOut({ callbackUrl: "/login?switch=1" })}
                   className="w-full text-left px-4 py-2 text-sm text-ink-body hover:bg-paper-muted transition-colors"
                 >
-                  退出登录
+                  退出 / 切换账号
                 </button>
               </div>
             </>

@@ -12,21 +12,21 @@ const DISPLAY_PLANS = [
     priceLabel: "¥0 买断",
     dailyQuota: 30,
     maxBatch: 1,
-    features: ["BYOK 自备 Key", "文生图 + 快速出图", "每日 30 张", "单次 1 张"],
+    features: ["须自备 API Key（BYOK，卖方不提供）", "本机账号上限 1", "文生图 + 快速出图", "每日 30 张", "单次 1 张"],
   },
   {
     name: "Pro",
     priceLabel: "¥149 买断",
     dailyQuota: 200,
     maxBatch: 4,
-    features: ["全部 Free", "图生图 + 反推", "对话精修", "每日 200 / 单次 4 张", "收藏分享"],
+    features: ["仍须自备 API Key（BYOK）", "本机账号上限 5", "图生图 + 反推 + 对话精修", "每日 200 / 单次 4 张", "收藏分享"],
   },
   {
     name: "Enterprise",
     priceLabel: "¥499 买断",
     dailyQuota: 1000,
     maxBatch: 8,
-    features: ["全部 Pro", "批量差异", "统计看板", "每日 1000 / 单次 8 张"],
+    features: ["仍须自备 API Key（BYOK）", "本机账号上限 20", "批量差异 + 统计", "每日 1000 / 单次 8 张"],
   },
 ];
 
@@ -119,7 +119,10 @@ export default function SubscriptionPage() {
   const openBuy = (plan: "Pro" | "Enterprise") => {
     const url = plan === "Pro" ? sell.buyUrlPro : sell.buyUrlEnterprise;
     if (!url.trim()) {
-      showToast("卖方未配置购买链接", "error");
+      showToast(
+        "未配置购买链接：请复制 config/sell.example.json 为 config/sell.json，填入发卡网商品 URL",
+        "error"
+      );
       return;
     }
     window.open(url, "_blank", "noopener,noreferrer");
@@ -140,7 +143,7 @@ export default function SubscriptionPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-800">套餐与授权</h1>
             <p className="text-gray-600 text-sm mt-1">
-              买断制 · 粘贴授权码升级 · Token 费用自付（BYOK）
+              买断只解锁功能档位 · 粘贴授权码升级 · API 费用自付（卖方不提供 Key）
             </p>
           </div>
           <div className="flex gap-2">
