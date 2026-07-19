@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply text-ink-primary antialiased;
+    background-color: #F6F1E8;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 148, 136, 0.12), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 95% 5%, rgba(8, 145, 178, 0.1), transparent 50%),
+      radial-gradient(ellipse 50% 35% at 70% 100%, rgba(217, 119, 6, 0.08), transparent 55%),
+      linear-gradient(165deg, #FBF7F0 0%, #F6F1E8 45%, #EFE8DC 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-glass backdrop-blur-xl border border-glass-border rounded-2xl shadow-glass transition-all duration-300;
+  }
+  .glass-card:hover {
+    @apply bg-glass-light shadow-soft-lift border-paper-line;
+  }
+  .glass-input {
+    @apply w-full bg-paper-warm/90 border border-paper-line rounded-xl px-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted
+           focus:outline-none focus:ring-2 focus:ring-brand-teal/35 focus:border-brand-teal/40 transition-all duration-200;
+  }
+  .btn-glass {
+    @apply relative overflow-hidden bg-gradient-to-r from-brand-teal to-brand-cyan text-white font-semibold
+           px-6 py-3 rounded-xl shadow-glow hover:shadow-glow-blue hover:-translate-y-0.5
+           transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0;
+  }
+  .btn-glass::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-white/0 via-white/15 to-white/0 -translate-x-full;
+    animation: shimmer 3s infinite;
+  }
+  .btn-glass-outline {
+    @apply border border-paper-line bg-paper-warm/70 text-ink-body px-6 py-3 rounded-xl font-medium
+           hover:bg-paper-warm hover:border-brand-teal/40 hover:text-ink-primary transition-all duration-300;
+  }
+  .btn-glass-ghost {
+    @apply text-ink-muted px-4 py-2 rounded-xl font-medium
+           hover:bg-paper-muted hover:text-ink-primary transition-all duration-300;
+  }
+  .btn-magazine {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2
+           bg-ink-primary text-ink-inverse font-display font-semibold tracking-wide
+           px-8 py-3.5 rounded-xl shadow-elevated
+           hover:-translate-y-0.5 hover:shadow-magazine-glow
+           transition-all duration-300;
+  }
+  .btn-magazine::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 hover:opacity-100 transition-opacity duration-300;
+    background: radial-gradient(circle at 30% 40%, rgba(13, 148, 136, 0.45), transparent 55%),
+      radial-gradient(circle at 80% 60%, rgba(8, 145, 178, 0.35), transparent 50%);
+  }
+  .tag {
+    @apply inline-flex items-center px-3 py-1 rounded-md text-xs font-medium bg-paper-muted text-ink-body border border-paper-line;
+  }
+  .tag-active {
+    @apply bg-brand-teal/15 text-brand-teal border-brand-teal/35;
+  }
+}

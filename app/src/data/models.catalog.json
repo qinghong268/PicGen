@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ark-chat",
+    "label": "火山方舟 · 文本增强",
+    "providerType": "volcengine_ark",
+    "role": "chat",
+    "modelId": "doubao-seed-2-0-mini-250615",
+    "defaultBaseUrl": "https://ark.cn-beijing.volces.com/api/v3"
+  },
+  {
+    "id": "ark-vision",
+    "label": "火山方舟 · 视觉反推",
+    "providerType": "volcengine_ark",
+    "role": "vision",
+    "modelId": "doubao-1-5-vision-lite-251015",
+    "defaultBaseUrl": "https://ark.cn-beijing.volces.com/api/v3"
+  },
+  {
+    "id": "ark-image",
+    "label": "火山方舟 · Seedream 生图",
+    "providerType": "volcengine_ark",
+    "role": "image",
+    "modelId": "doubao-seedream-4-0-250828",
+    "defaultBaseUrl": "https://ark.cn-beijing.volces.com/api/v3"
+  },
+  {
+    "id": "deepseek-chat",
+    "label": "DeepSeek · Chat",
+    "providerType": "openai_compat",
+    "role": "chat",
+    "modelId": "deepseek-chat",
+    "defaultBaseUrl": "https://api.deepseek.com/v1"
+  },
+  {
+    "id": "openai-chat",
+    "label": "OpenAI · GPT",
+    "providerType": "openai_compat",
+    "role": "chat",
+    "modelId": "gpt-4o-mini",
+    "defaultBaseUrl": "https://api.openai.com/v1"
+  },
+  {
+    "id": "openai-vision",
+    "label": "OpenAI · GPT-4o Vision",
+    "providerType": "openai_compat",
+    "role": "vision",
+    "modelId": "gpt-4o",
+    "defaultBaseUrl": "https://api.openai.com/v1"
+  },
+  {
+    "id": "openai-image",
+    "label": "OpenAI · Images",
+    "providerType": "openai_compat",
+    "role": "image",
+    "modelId": "dall-e-3",
+    "defaultBaseUrl": "https://api.openai.com/v1"
+  },
+  {
+    "id": "openrouter-chat",
+    "label": "OpenRouter · 聚合文本",
+    "providerType": "openai_compat",
+    "role": "chat",
+    "modelId": "openai/gpt-4o-mini",
+    "defaultBaseUrl": "https://openrouter.ai/api/v1"
+  },
+  {
+    "id": "openrouter-image",
+    "label": "OpenRouter · 聚合生图",
+    "providerType": "openai_compat",
+    "role": "image",
+    "modelId": "google/gemini-2.5-flash-image",
+    "defaultBaseUrl": "https://openrouter.ai/api/v1"
+  },
+  {
+    "id": "siliconflow-chat",
+    "label": "硅基流动 · Chat",
+    "providerType": "openai_compat",
+    "role": "chat",
+    "modelId": "deepseek-ai/DeepSeek-V3",
+    "defaultBaseUrl": "https://api.siliconflow.cn/v1"
+  }
+]

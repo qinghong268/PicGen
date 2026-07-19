@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  password   String
+  name       String?
+  avatar     String?
+  role       String   @default("USER") // USER | ADMIN
+  dailyQuota Int      @default(30)
+  quotaDate  DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  records       GenerationRecord[]
+  subscription  UserSubscription?
+  providers     ProviderConfig[]
+  modelBinding  ModelBinding?
+  licenses      LicenseActivation[]
+  promptSessions PromptSession[]
+}
+
+model PromptTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  category    String   @default("cover")
+  size        String   @default("1024x1024")
+  promptBase  String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  records GenerationRecord[]
+}
+
+model GenerationRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  templateId String?
+  template  PromptTemplate? @relation(fields: [templateId], references: [id])
+
+  originalPrompt String
+  enhancedPrompt String?
+  imageUrl       String?
+  imageSize      String?
+  status         String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  type           String   @default("text2img") // text2img | img2img | reverse-prompt
+  sourceImageUrl String?
+  modelName      String?
+
+  batchId     String?
+  isFavorite  Boolean  @default(false)
+  note        String?
+  shareToken  String?  @unique
+
+  seed        Int?
+  costCredits Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, batchId])
+  @@index([userId, isFavorite])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+model SubscriptionPlan {
+  id         String   @id @default(cuid())
+  name       String   // "Free" | "Pro" | "Enterprise"
+  price      Int      // 买断价，单位：分 (0 = 免费)
+  dailyQuota Int
+  maxBatch   Int      @default(1)
+  features   String   @default("[]")
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  subscriptions UserSubscription[]
+}
+
+model UserSubscription {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  planId    String
+  plan      SubscriptionPlan @relation(fields: [planId], references: [id])
+  startDate DateTime @default(now())
+  endDate   DateTime?
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+}
+
+model ProviderConfig {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  type      String   // volcengine_ark | openai_compat
+  apiKeyEnc String
+  baseUrl   String?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ModelBinding {
+  id               String  @id @default(cuid())
+  userId           String  @unique
+  user             User    @relation(fields: [userId], references: [id])
+  chatProviderId   String?
+  chatModelId      String?
+  visionProviderId String?
+  visionModelId    String?
+  imageProviderId  String?
+  imageModelId     String?
+}
+
+model LicenseActivation {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  planCode    String
+  codeHash    String
+  activatedAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PromptSession {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  mode          String   @default("quick")
+  messages      String   @default("[]")
+  currentPrompt String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
