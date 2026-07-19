@@ -38,3 +38,5 @@ test-screenshots/
 # Legacy duplicates (canonical code is under app/)
 /src/
 /prisma/
+
+.agent-scratch/app-git-nested-backup/
